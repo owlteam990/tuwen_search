@@ -1,5 +1,20 @@
 ## 2026-12-08
 
+### 模块：ci（持续集成）
+
+**变动类型：** 优化
+
+**变动描述：**
+- 背景：Actions Artifact 不会出现在仓库 Releases/Packages 侧栏，下载入口不明显
+- 更新 `.github/workflows/android-apk.yml`：`main` 构建成功后自动创建 GitHub Release，并挂载重命名后的 APK
+- Release tag 形如 `v1.0.0.<run_number>`，同时保留 Actions Artifact 备份
+
+**影响范围：**
+- CI：GitHub Actions `Android APK`
+- 分发：GitHub Releases（仓库首页 Releases 可见）
+
+**变动人：** Auto
+
 ### 模块：android（Release 构建）
 
 **变动类型：** 修复

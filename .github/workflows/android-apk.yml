@@ -11,6 +11,9 @@ concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build release APK
@@ -43,13 +46,52 @@ jobs:
       - name: Unit tests
         run: flutter test
 
+      - name: Read app version
+        id: version
+        run: |
+          VERSION="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n1)"
+          VERSION_NAME="${VERSION%%+*}"
+          BUILD_NUMBER="${VERSION##*+}"
+          TAG="v${VERSION_NAME}.${{ github.run_number }}"
+          APK_NAME="tuwen_search-${VERSION_NAME}+${BUILD_NUMBER}-${{ github.run_number }}.apk"
+          {
+            echo "version=${VERSION}"
+            echo "version_name=${VERSION_NAME}"
+            echo "build_number=${BUILD_NUMBER}"
+            echo "tag=${TAG}"
+            echo "apk_name=${APK_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Build APK
         run: flutter build apk --release
+
+      - name: Prepare release APK
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/${{ steps.version.outputs.apk_name }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: tuwen-search-apk-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: dist/${{ steps.version.outputs.apk_name }}
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: 图文搜 ${{ steps.version.outputs.version }} (#${{ github.run_number }})
+          body: |
+            ## Android APK
+
+            - 版本：`${{ steps.version.outputs.version }}`
+            - Commit：`${{ github.sha }}`
+            - 安装包：`${{ steps.version.outputs.apk_name }}`
+
+            > 当前 release 使用 debug 签名，仅供内测安装。
+          files: dist/${{ steps.version.outputs.apk_name }}
+          generate_release_notes: true
+          make_latest: true
