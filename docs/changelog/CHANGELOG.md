@@ -1,5 +1,20 @@
 ## 2026-12-08
 
+### 模块：android（Release 构建）
+
+**变动类型：** 修复
+
+**变动描述：**
+- 背景：GitHub Actions `Android APK` 首次构建在 `:app:minifyReleaseWithR8` 失败，R8 报缺失 Devanagari/Japanese/Korean TextRecognizer 可选类
+- 新增 `android/app/proguard-rules.pro`，对未使用的 ML Kit 可选脚本包添加 `-dontwarn`
+- `android/app/build.gradle.kts` release 构建挂载该 ProGuard 规则文件
+
+**影响范围：**
+- Android release APK / R8
+- CI：GitHub Actions `Android APK`
+
+**变动人：** Auto
+
 ### 模块：ci（持续集成）
 
 **变动类型：** 新增
