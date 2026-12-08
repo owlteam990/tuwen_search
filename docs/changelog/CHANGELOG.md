@@ -1,0 +1,16 @@
+## 2026-12-08
+
+### 模块：ci（持续集成）
+
+**变动类型：** 新增
+
+**变动描述：**
+- 背景：仓库尚无 Android 打包流水线，需要在 GitHub Actions 自动产出可分发 APK
+- 新增 `.github/workflows/android-apk.yml`：在 `main` 推送/PR 以及手动触发时，完成依赖安装、analyze、单测与 `flutter build apk --release`
+- 构建产物上传为 Actions Artifact（保留 30 天）；当前 release 仍使用 debug 签名（与工程现有配置一致）
+
+**影响范围：**
+- CI：GitHub Actions `Android APK`
+- 产物：`build/app/outputs/flutter-apk/app-release.apk`
+
+**变动人：** Auto
